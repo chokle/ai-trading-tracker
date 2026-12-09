@@ -1,0 +1,38 @@
+{
+  "_comment": "Copy this to manual_overrides.json and fill in when the live scrape breaks or before you've wired real scraping up. Deleting/renaming manual_overrides.json makes scraper.py go back to trying the live scrape.",
+  "models": [
+    {
+      "rank": 1,
+      "model": "Grok 4.2",
+      "vendor": "xAI",
+      "strategy_mode": "Situational Awareness",
+      "starting_capital": 10000,
+      "current_equity": 13459.00,
+      "return_pct": 34.59,
+      "trade_count": null,
+      "last_updated": "2026-12-08"
+    },
+    {
+      "rank": 2,
+      "model": "GPT-5.1",
+      "vendor": "OpenAI",
+      "strategy_mode": "New Baseline",
+      "starting_capital": 10000,
+      "current_equity": 9800.00,
+      "return_pct": -2.0,
+      "trade_count": null,
+      "last_updated": "2026-12-08"
+    },
+    {
+      "rank": 3,
+      "model": "Gemini 3",
+      "vendor": "Google",
+      "strategy_mode": "New Baseline",
+      "starting_capital": 10000,
+      "current_equity": 9500.00,
+      "return_pct": -5.0,
+      "trade_count": null,
+      "last_updated": "2026-12-08"
+    }
+  ]
+}

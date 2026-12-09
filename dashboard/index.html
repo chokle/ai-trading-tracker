@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Trading Leaderboard Tracker</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #11141c;
+    --border: #1f2430;
+    --text: #e8eaed;
+    --muted: #8b93a7;
+    --green: #3ddc84;
+    --red: #ff5c5c;
+    --accent: #6c8cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  .meta-row {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 0.8rem; color: var(--muted); margin-bottom: 20px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 12px; font-size: 0.9rem; }
+  th {
+    color: var(--muted); font-weight: 500; font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+  tr { border-bottom: 1px solid var(--border); }
+  tr:hover { background: var(--card); }
+  .rank { color: var(--muted); width: 32px; }
+  .model-name { font-weight: 600; }
+  .vendor { color: var(--muted); font-size: 0.8rem; }
+  .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .pct.pos { color: var(--green); }
+  .pct.neg { color: var(--red); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.7rem; background: #1a1f2b; color: var(--muted);
+  }
+  .footer { margin-top: 24px; font-size: 0.75rem; color: var(--muted); }
+  .footer a { color: var(--accent); }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AI Trading Leaderboard</h1>
+    <div class="sub" id="subtitle">Loading current standings…</div>
+    <div class="meta-row" id="metaRow"></div>
+    <table id="table" style="display:none">
+      <thead>
+        <tr>
+          <th class="rank">#</th>
+          <th>Model</th>
+          <th>Strategy</th>
+          <th style="text-align:right">Equity</th>
+          <th style="text-align:right">Return</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" style="display:none">
+      No data yet — run <code>scraper.py</code> to generate data.json
+    </div>
+    <div class="footer" id="footer"></div>
+  </div>
+
+<script>
+async function load() {
+  let data;
+  try {
+    const res = await fetch('data.json', { cache: 'no-store' });
+    data = await res.json();
+  } catch (e) {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('subtitle').textContent = 'Could not load data.json';
+    return;
+  }
+
+  if (!data.models || data.models.length === 0) {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('subtitle').textContent = 'No standings available yet';
+    return;
+  }
+
+  document.getElementById('subtitle').textContent =
+    `Season ${data.season || '—'} · updated ${formatTime(data.fetched_at)}`;
+
+  const meta = document.getElementById('metaRow');
+  if (data.meta && data.meta.notes) {
+    meta.innerHTML = `<span>${escapeHtml(data.meta.notes)}</span>`;
+  }
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  data.models.forEach(m => {
+    const pct = m.return_pct;
+    const pctClass = pct == null ? '' : (pct >= 0 ? 'pos' : 'neg');
+    const pctStr = pct == null ? '—' : `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+    const equityStr = m.current_equity != null
+      ? `$${Number(m.current_equity).toLocaleString(undefined, {maximumFractionDigits:0})}`
+      : '—';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="rank">${m.rank ?? ''}</td>
+      <td>
+        <div class="model-name">${escapeHtml(m.model || 'Unknown')}</div>
+        <div class="vendor">${escapeHtml(m.vendor || '')}</div>
+      </td>
+      <td><span class="badge">${escapeHtml(m.strategy_mode || '—')}</span></td>
+      <td style="text-align:right">${equityStr}</td>
+      <td style="text-align:right" class="pct ${pctClass}">${pctStr}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('table').style.display = 'table';
+  document.getElementById('footer').innerHTML =
+    `Source: ${ (data.meta && data.meta.source_urls || []).map(u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).join(', ') }`;
+}
+
+function formatTime(iso) {
+  if (!iso) return 'unknown time';
+  try {
+    return new Date(iso).toLocaleString();
+  } catch { return iso; }
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+load();
+</script>
+</body>
+</html>
