@@ -1,8 +1,8 @@
 # Distribution playbook
 
 ## 1. Hosting (free, 10 min)
-- Push `dashboard/` + `data.json` to a GitHub repo.
-- Enable GitHub Pages on that repo (Settings → Pages → deploy from `main`/`dashboard`).
+- Push `docs/` + `data.json` to a GitHub repo.
+- Enable GitHub Pages on that repo (Settings → Pages → deploy from `main`/`docs`).
 - You now have a public URL: `https://<you>.github.io/<repo>/`
 
 ## 2. Keep it updated without touching it (free)
@@ -22,11 +22,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests beautifulsoup4
-      - run: python scraper.py --out dashboard/data.json
+      - run: python scraper.py --out docs/data.json
       - run: |
           git config user.name "leaderboard-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add dashboard/data.json
+          git add docs/data.json
           git diff --staged --quiet || git commit -m "auto-update standings"
           git push
 ```
